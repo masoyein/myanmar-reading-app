@@ -20,25 +20,29 @@
             border-radius: 15px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.1);
             text-align: center;
-            width: 450px;
+            width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
         }
-        h2 { color: #2c3e50; }
-        textarea {
+        h2 { color: #2c3e50; margin-bottom: 5px; }
+        .subtitle { font-size: 14px; color: #7f8c8d; margin-bottom: 15px; }
+        textarea, .input-box {
             width: 100%;
-            height: 120px;
             padding: 10px;
             border: 2px solid #ddd;
             border-radius: 8px;
-            font-size: 18px;
+            font-size: 16px;
             margin-bottom: 15px;
             resize: none;
             box-sizing: border-box;
+            font-family: 'Pyidaungsu', sans-serif;
         }
+        textarea { height: 100px; font-size: 18px; }
         .options {
             text-align: left;
             margin-bottom: 20px;
             background: #eef2f3;
-            padding: 10px;
+            padding: 15px;
             border-radius: 8px;
         }
         .options label {
@@ -46,6 +50,7 @@
             margin-bottom: 8px;
             cursor: pointer;
             font-size: 16px;
+            color: #2c3e50;
         }
         button {
             background-color: #3498db;
@@ -57,113 +62,181 @@
             cursor: pointer;
             transition: 0.3s;
             width: 100%;
+            font-weight: bold;
         }
         button:hover { background-color: #2980b9; }
+        
+        /* ခလုတ် အစိမ်းရောင်အတွက် */
+        .btn-green { background-color: #27ae60; margin-top: 5px; }
+        .btn-green:hover { background-color: #2ecc71; }
+        
         .status {
             margin-top: 15px;
             font-size: 14px;
-            color: #7f8c8d;
+            color: #d35400;
+            font-weight: bold;
+            min-height: 20px;
         }
+        .dict-section {
+            background: #fdfae6;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 25px;
+            border: 1px dashed #f1c40f;
+            text-align: left;
+        }
+        .dict-section h3 { margin-top: 0; color: #d35400; font-size: 16px; }
     </style>
 </head>
 <body>
 
 <div class="container">
     <h2>သင်ပုန်းကြီး အသံထွက်စနစ်</h2>
-    <textarea id="textInput" placeholder="စာကြောင်းများကို တစ်ကြောင်းချင်းစီ ရိုက်ထည့်ပါ...">ညအခါ&#10;လသာသာ&#10;ကစားမလား&#10;နားမလား</textarea>
+    <p class="subtitle">ကြိုက်နှစ်သက်ရာ စာသားများကို ရိုက်ထည့်၍ ဖတ်ခိုင်းနိုင်ပါသည်</p>
+    
+    <textarea id="textInput" placeholder="ဤနေရာတွင် စာသားများ ရိုက်ထည့်ပါ...">ညအခါ&#10;လသာသာ&#10;ကစားမလား&#10;နားမလား</textarea>
     
     <div class="options">
-        <label><input type="radio" name="readMode" value="normal" checked> (၁) ရိုးရိုးဖတ်စနစ် (ဥပမာ- ညအခါ)</label>
-        <label><input type="radio" name="readMode" value="system1"> (၂) အသတ်စနစ် (ဥပမာ- ညရေးည...)</label>
-        <label><input type="radio" name="readMode" value="system2"> (၃) အသံစနစ် (ဥပမာ- ညအ ည...)</label>
+        <label><input type="radio" name="readMode" value="normal" checked> (၁) ရိုးရိုးဖတ်စနစ် (မည်သည့်စာသားမဆို ဖတ်သည်)</label>
+        <label><input type="radio" name="readMode" value="system1"> (၂) အသတ်စနစ် (ည၊ ရေး၊ ည)</label>
+        <label><input type="radio" name="readMode" value="system2"> (၃) အသံစနစ် (ည အပေါင်း အ၊ ည)</label>
     </div>
 
     <button onclick="speakText()">အသံထွက်ဖတ်ပါ</button>
-    <p class="status" id="statusMsg">AI အသံထွက်စနစ် အဆင်သင့်ရှိသည်</p>
+    <p class="status" id="statusMsg">အဆင်သင့်ရှိသည်</p>
+
+    <div class="dict-section">
+        <h3>➕ စကားလုံးအသစ် သင်ပေးရန်</h3>
+        <p style="font-size: 12px; color: #7f8c8d; margin-bottom: 10px;">ကွန်ပျူတာကို မသိသေးသော စကားလုံးများအတွက် ဖတ်နည်းများကို ကိုယ်တိုင် မှတ်သားထားနိုင်ပါသည်။</p>
+        
+        <input type="text" id="newWord" placeholder="စာလုံး (ဥပမာ - ကျောင်း)" class="input-box" style="margin-bottom: 8px;">
+        <input type="text" id="newSys1" placeholder="(၂) အသတ်စနစ် (ဥပမာ - ကကြီး၊ ယပင့်၊ သဝေထိုး၊ ...)" class="input-box" style="margin-bottom: 8px;">
+        <input type="text" id="newSys2" placeholder="(၃) အသံစနစ် (ဥပမာ - က အပေါင်း အျော၊ ...)" class="input-box" style="margin-bottom: 10px;">
+        
+        <button onclick="addNewWord()" class="btn-green">စကားလုံး မှတ်သားပါ</button>
+        <p class="status" id="saveStatus" style="color: #27ae60; text-align: center; margin-top: 10px;"></p>
+    </div>
 </div>
 
 <script>
-    // စာသားများကို စနစ်အလိုက် ဘာသာပြန်ရန် Dictionary (အသံပြတ်တောင်း ဖတ်စေရန် ပြင်ဆင်ထားသည်)
+    // မူလ ပါဝင်ပြီးသား Dictionary
     const lessonDictionary = {
         "ညအခါ": {
-            system1: "ည၊ ရေး၊ ည။ အ၊ ရေး၊ အ။ ညအ။ ခခွေး၊ ရေးချာ၊ ခါ။ ညအခါ။",
-            system2: "ညအ၊ ည။ အ။ ညအ။ ခအာ၊ ခါ။ ညအခါ။"
+            system1: `ည၊ ရေး၊ ည။ အ၊ ရေး၊ အ။ ညအ။ ခခွေး၊ ရေးချာ၊ ခါ။ ညအခါ။`,
+            system2: `ည အပေါင်း အ၊ ည။ အ။ ညအ။ ခ အပေါင်း အာ၊ ခါ။ ညအခါ။`
         },
         "လသာသာ": {
-            system1: "လ၊ ရေး၊ လ။ သ၊ ရေးချာ၊ သာ။ လသာ။ သ၊ ရေးချာ၊ သာ။ လသာသာ။",
-            system2: "လအ၊ လ။ သအာ၊ အာ။ လသာ။ သအာ၊ သာ။ လသာသာ။"
+            system1: `လ၊ ရေး၊ လ။ သ၊ ရေးချာ၊ သာ။ လသာ။ သ၊ ရေးချာ၊ သာ။ လသာသာ။`,
+            system2: `လ အပေါင်း အ၊ လ။ သ အပေါင်း အာ၊ အာ။ လသာ။ သ အပေါင်း အာ၊ သာ။ လသာသာ။`
         },
         "ကစားမလား": {
-            system1: "ကကြီး၊ ရေး၊ က။ စလုံး၊ ရေးချ၊ ဝစ္စနှစ်လုံးပေါက်၊ စား။ ကစား။ မ၊ ရေး၊ မ။ ကစားမ။ လ၊ ရေးချ၊ ဝစ္စနှစ်လုံးပေါက်၊ လား။ ကစားမလား။",
-            system2: "ကအ၊ က။ စအား၊ စား။ ကစား။ မအ၊ မ။ ကစားမ။ လအား၊ လား။ ကစားမလား။"
+            system1: `ကကြီး၊ ရေး၊ က။ စလုံး၊ ရေးချ၊ ဝစ္စနှစ်လုံးပေါက်၊ စား။ ကစား။ မ၊ ရေး၊ မ။ ကစားမ။ လ၊ ရေးချ၊ ဝစ္စနှစ်လုံးပေါက်၊ လား။ ကစားမလား။`,
+            system2: `က အပေါင်း အ၊ က။ စ အပေါင်း အား၊ စား။ ကစား။ မ အပေါင်း အ၊ မ။ ကစားမ။ လ အပေါင်း အား၊ လား။ ကစားမလား။`
         },
         "နားမလား": {
-            system1: "နငယ်၊ ရေးချ၊ ဝစ္စနှစ်လုံးပေါက်၊ နား။ မ၊ ရေး၊ မ။ နားမ။ လ၊ ရေးချ၊ ဝစ္စနှစ်လုံးပေါက်၊ လား။ နားမလား။",
-            system2: "နအား၊ နား။ မအ၊ မ။ နားမ။ လအား၊ လား။ နားမလား။"
+            system1: `နငယ်၊ ရေးချ၊ ဝစ္စနှစ်လုံးပေါက်၊ နား။ မ၊ ရေး၊ မ။ နားမ။ လ၊ ရေးချ၊ ဝစ္စနှစ်လုံးပေါက်၊ လား။ နားမလား။`,
+            system2: `န အပေါင်း အား၊ နား။ မ အပေါင်း အ၊ မ။ နားမ။ လ အပေါင်း အား၊ လား။ နားမလား။`
         }
     };
 
-    // အသံများကို ကြိုတင် Load လုပ်ထားရန် (Chrome အတွက် အရေးကြီးသည်)
     window.speechSynthesis.getVoices();
 
-    function speakText() {
-        // အရေးကြီးဆုံးအချက် - အရင်ဖတ်နေတာတွေ ငြိနေရင် ရှင်းထုတ်ပစ်ရန်
-        window.speechSynthesis.cancel();
+    function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
 
+    // စကားလုံးအသစ်များကို Browser တွင် သိမ်းဆည်းရန် Function
+    function addNewWord() {
+        let word = document.getElementById('newWord').value.trim();
+        let sys1 = document.getElementById('newSys1').value.trim();
+        let sys2 = document.getElementById('newSys2').value.trim();
+
+        if (!word || !sys1 || !sys2) {
+            alert("အကွက်အားလုံးကို အပြည့်အစုံ ဖြည့်ပေးပါဘုရား။");
+            return;
+        }
+
+        // Browser ထဲမှ သိမ်းထားသော Data များကို ဆွဲထုတ်ခြင်း
+        let customDict = JSON.parse(localStorage.getItem('myanmarDictionary')) || {};
+        
+        // အသစ်ကို ထပ်ပေါင်းထည့်ခြင်း
+        customDict[word] = {
+            system1: sys1,
+            system2: sys2
+        };
+        
+        // ပြန်သိမ်းခြင်း
+        localStorage.setItem('myanmarDictionary', JSON.stringify(customDict));
+
+        document.getElementById('saveStatus').innerText = "အောင်မြင်စွာ မှတ်သားပြီးပါပြီ! အပေါ်တွင် စမ်းဖတ်ကြည့်ပါ။";
+        
+        // Box များကို ပြန်ရှင်းလွတ်ပေးခြင်း
+        document.getElementById('newWord').value = "";
+        document.getElementById('newSys1').value = "";
+        document.getElementById('newSys2').value = "";
+
+        setTimeout(() => { document.getElementById('saveStatus').innerText = ""; }, 4000);
+    }
+
+    async function speakText() {
+        window.speechSynthesis.cancel();
+        
         const rawText = document.getElementById('textInput').value;
         const selectedMode = document.querySelector('input[name="readMode"]:checked').value;
-        const msg = new SpeechSynthesisUtterance();
+        const statusEl = document.getElementById('statusMsg');
         
         if (!rawText) {
             alert("စာသား အရင်ရိုက်ထည့်ပါဘုရား။");
             return;
         }
 
-        let textToRead = "";
+        // မူလ Dictionary နှင့် Browser ထဲတွင် သင်ပေးထားသော Dictionary ကို ပေါင်းစပ်ခြင်း
+        let customDict = JSON.parse(localStorage.getItem('myanmarDictionary')) || {};
+        let activeDictionary = { ...lessonDictionary, ...customDict };
 
+        let textToRead = "";
         if (selectedMode === "normal") {
             textToRead = rawText;
         } else {
-            let lines = rawText.split('\n');
-            let processedLines = lines.map(line => {
+            let inputLines = rawText.split('\n');
+            let processedLines = inputLines.map(line => {
                 let cleanLine = line.trim();
-                if (lessonDictionary[cleanLine]) {
-                    return lessonDictionary[cleanLine][selectedMode];
-                } else {
-                    return cleanLine; 
-                }
+                // Dictionary အသစ်ထဲမှာ ရှိမရှိ စစ်ဆေးပါသည်
+                return activeDictionary[cleanLine] ? activeDictionary[cleanLine][selectedMode] : cleanLine;
             });
-            textToRead = processedLines.join(" ၊ "); 
+            textToRead = processedLines.join("\n"); 
         }
 
-        msg.text = textToRead;
-        msg.lang = 'my-MM'; 
-        msg.rate = 0.8; 
-        msg.pitch = 1;
-
-        // Browser ထဲက မြန်မာအသံကို သေချာရှာပြီး ထည့်ပေးခြင်း
         let voices = window.speechSynthesis.getVoices();
         let myanmarVoice = voices.find(voice => voice.lang === 'my-MM' || voice.lang.includes('my'));
-        
-        if (myanmarVoice) {
-            msg.voice = myanmarVoice;
-        } else if (voices.length > 0) {
-            // အသံတွေရှိနေပေမယ့် မြန်မာအသံမရှိရင် သတိပေးရန်
-            console.warn("မြန်မာအသံစနစ် မတွေ့ပါ။ Browser မှ ရရာအသံဖြင့် ဖတ်ပါမည်။ Google Chrome ကို သုံးရန် အကြံပြုပါသည်။");
+
+        let readLines = textToRead.split('\n');
+
+        for (let i = 0; i < readLines.length; i++) {
+            let currentLine = readLines[i].trim();
+            if (currentLine === "") continue;
+
+            statusEl.innerText = `ဖတ်နေပါသည်...`;
+
+            await new Promise((resolve) => {
+                let msg = new SpeechSynthesisUtterance(currentLine);
+                msg.lang = 'my-MM'; 
+                msg.rate = 0.8; 
+                msg.pitch = 1;
+                if (myanmarVoice) msg.voice = myanmarVoice;
+
+                msg.onend = resolve; 
+                msg.onerror = resolve; 
+
+                window.speechSynthesis.speak(msg);
+            });
+
+            if (i < readLines.length - 1) {
+                await sleep(250);
+            }
         }
 
-        window.speechSynthesis.speak(msg);
-
-        msg.onstart = () => {
-            document.getElementById('statusMsg').innerText = "ဖတ်ပြနေပါသည်...";
-        };
-        msg.onend = () => {
-            document.getElementById('statusMsg').innerText = "ဖတ်ပြီးပါပြီ။";
-        };
-        msg.onerror = (e) => {
-            document.getElementById('statusMsg').innerText = "အသံထွက်ရာတွင် အခက်အခဲရှိနေပါသည်။ Chrome ဖြင့် ဖွင့်ပါ။";
-            console.error("Speech Error:", e);
-        };
+        statusEl.innerText = "အားလုံး ဖတ်ပြီးပါပြီ။";
     }
 </script>
 
