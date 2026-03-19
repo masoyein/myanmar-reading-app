@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>မြန်မာစာ သင်ပုန်းကြီး ဖတ်ကြားစနစ်</title>
+    <style>
+        body {
+            font-family: 'Pyidaungsu', sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 450px;
+        }
+        h2 { color: #2c3e50; }
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 18px;
+            margin-bottom: 15px;
+            resize: none;
+            box-sizing: border-box;
+        }
+        .options {
+            text-align: left;
+            margin-bottom: 20px;
+            background: #eef2f3;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .options label {
+            display: block;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+        }
+        button:hover { background-color: #2980b9; }
+        .status {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>သင်ပုန်းကြီး အသံထွက်စနစ်</h2>
+    <textarea id="textInput" placeholder="စာကြောင်းများကို တစ်ကြောင်းချင်းစီ ရိုက်ထည့်ပါ...">ညအခါ&#10;လသာသာ&#10;ကစားမလား&#10;နားမလား</textarea>
+    
+    <div class="options">
+        <label><input type="radio" name="readMode" value="normal" checked> (၁) ရိုးရိုးဖတ်စနစ် (ဥပမာ- ညအခါ)</label>
+        <label><input type="radio" name="readMode" value="system1"> (၂) အသတ်စနစ် (ဥပမာ- ညရေးည...)</label>
+        <label><input type="radio" name="readMode" value="system2"> (၃) အသံစနစ် (ဥပမာ- ညအ ည...)</label>
+    </div>
+
+    <button onclick="speakText()">အသံထွက်ဖတ်ပါ</button>
+    <p class="status" id="statusMsg">AI အသံထွက်စနစ် အဆင်သင့်ရှိသည်</p>
+</div>
+
+<script>
+    // စာသားများကို စနစ်အလိုက် ဘာသာပြန်ရန် Dictionary (အသံပြတ်တောင်း ဖတ်စေရန် ပြင်ဆင်ထားသည်)
+    const lessonDictionary = {
+        "ညအခါ": {
+            system1: "ည၊ ရေး၊ ည။ အ၊ ရေး၊ အ။ ညအ။ ခခွေး၊ ရေးချာ၊ ခါ။ ညအခါ။",
+            system2: "ညအ၊ ည။ အ။ ညအ။ ခအာ၊ ခါ။ ညအခါ။"
+        },
+        "လသာသာ": {
+            system1: "လ၊ ရေး၊ လ။ သ၊ ရေးချာ၊ သာ။ လသာ။ သ၊ ရေးချာ၊ သာ။ လသာသာ။",
+            system2: "လအ၊ လ။ သအာ၊ အာ။ လသာ။ သအာ၊ သာ။ လသာသာ။"
+        },
+        "ကစားမလား": {
+            system1: "ကကြီး၊ ရေး၊ က။ စလုံး၊ ရေးချ၊ ဝစ္စနှစ်လုံးပေါက်၊ စား။ ကစား။ မ၊ ရေး၊ မ။ ကစားမ။ လ၊ ရေးချ၊ ဝစ္စနှစ်လုံးပေါက်၊ လား။ ကစားမလား။",
+            system2: "ကအ၊ က။ စအား၊ စား။ ကစား။ မအ၊ မ။ ကစားမ။ လအား၊ လား။ ကစားမလား။"
+        },
+        "နားမလား": {
+            system1: "နငယ်၊ ရေးချ၊ ဝစ္စနှစ်လုံးပေါက်၊ နား။ မ၊ ရေး၊ မ။ နားမ။ လ၊ ရေးချ၊ ဝစ္စနှစ်လုံးပေါက်၊ လား။ နားမလား။",
+            system2: "နအား၊ နား။ မအ၊ မ။ နားမ။ လအား၊ လား။ နားမလား။"
+        }
+    };
+
+    // အသံများကို ကြိုတင် Load လုပ်ထားရန် (Chrome အတွက် အရေးကြီးသည်)
+    window.speechSynthesis.getVoices();
+
+    function speakText() {
+        // အရေးကြီးဆုံးအချက် - အရင်ဖတ်နေတာတွေ ငြိနေရင် ရှင်းထုတ်ပစ်ရန်
+        window.speechSynthesis.cancel();
+
+        const rawText = document.getElementById('textInput').value;
+        const selectedMode = document.querySelector('input[name="readMode"]:checked').value;
+        const msg = new SpeechSynthesisUtterance();
+        
+        if (!rawText) {
+            alert("စာသား အရင်ရိုက်ထည့်ပါဘုရား။");
+            return;
+        }
+
+        let textToRead = "";
+
+        if (selectedMode === "normal") {
+            textToRead = rawText;
+        } else {
+            let lines = rawText.split('\n');
+            let processedLines = lines.map(line => {
+                let cleanLine = line.trim();
+                if (lessonDictionary[cleanLine]) {
+                    return lessonDictionary[cleanLine][selectedMode];
+                } else {
+                    return cleanLine; 
+                }
+            });
+            textToRead = processedLines.join(" ၊ "); 
+        }
+
+        msg.text = textToRead;
+        msg.lang = 'my-MM'; 
+        msg.rate = 0.8; 
+        msg.pitch = 1;
+
+        // Browser ထဲက မြန်မာအသံကို သေချာရှာပြီး ထည့်ပေးခြင်း
+        let voices = window.speechSynthesis.getVoices();
+        let myanmarVoice = voices.find(voice => voice.lang === 'my-MM' || voice.lang.includes('my'));
+        
+        if (myanmarVoice) {
+            msg.voice = myanmarVoice;
+        } else if (voices.length > 0) {
+            // အသံတွေရှိနေပေမယ့် မြန်မာအသံမရှိရင် သတိပေးရန်
+            console.warn("မြန်မာအသံစနစ် မတွေ့ပါ။ Browser မှ ရရာအသံဖြင့် ဖတ်ပါမည်။ Google Chrome ကို သုံးရန် အကြံပြုပါသည်။");
+        }
+
+        window.speechSynthesis.speak(msg);
+
+        msg.onstart = () => {
+            document.getElementById('statusMsg').innerText = "ဖတ်ပြနေပါသည်...";
+        };
+        msg.onend = () => {
+            document.getElementById('statusMsg').innerText = "ဖတ်ပြီးပါပြီ။";
+        };
+        msg.onerror = (e) => {
+            document.getElementById('statusMsg').innerText = "အသံထွက်ရာတွင် အခက်အခဲရှိနေပါသည်။ Chrome ဖြင့် ဖွင့်ပါ။";
+            console.error("Speech Error:", e);
+        };
+    }
+</script>
+
+</body>
+</html>
